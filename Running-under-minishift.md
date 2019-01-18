@@ -39,7 +39,7 @@ oc get pv
 For those that are not currently `Bound` you can mark them as available again "recycle" them via:
 ```
 oc patch pv/pv0100 --type json -p $'- op: remove\n  path: /spec/claimRef'
-``
+```
 Unfortunately the volumes still contain their previous contents.
 
 These steps are patterned after:
