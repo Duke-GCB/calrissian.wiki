@@ -28,6 +28,10 @@ Be sure to maintain the same level of indenting.
 ## Persistent volumes
 Minishift comes with 100 persistent volumes that do not recycle (at least in my case).
 Once these have been exhausted new persistent volume claims will be stuck in Pending state forever.
+If it is not inconvinient to delete and recreate your minishift cluster that may be the most simple approach.
+Otherwise you can manually recycle the volumes.
+
+### Finding volumes to recycle
 Switching to the `system:admin` user where you can manually recycle these:
 ```
 oc login -u system:admin
@@ -36,11 +40,23 @@ List your persistent volumes:
 ```
 oc get pv
 ```
-For those that are not currently `Bound` you can mark them as available again "recycle" them via:
+If any volumes you wish to recycle are in `Bound` state you need to delete the PVC currently claiming the volume.
+
+### Clearing out contents of volumes
+For the volumes you wish to reclaim you will need to delete the current contents.
+You can get to the directory for a particular volume by running:
 ```
-oc patch pv/pv0100 --type json -p $'- op: remove\n  path: /spec/claimRef'
+minishift ssh
+sudo su
+cd /var/lib/minishift/base/openshift.local.pv/<VOLUME_NAME>
 ```
-Unfortunately the volumes still contain their previous contents.
+Then rm the files/directories therein.
+
+### Resetting the volume status
+Once you have cleared out the directory for the volumes you can mark them as available again via:
+```
+oc patch pv/<VOLUME_NAME> --type json -p $'- op: remove\n  path: /spec/claimRef'
+```
 
 These steps are patterned after:
 https://dentrassi.de/2017/11/27/manually-reclaim-persistent-volume-in-openshift/
