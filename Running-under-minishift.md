@@ -13,20 +13,6 @@ Minishift [defaults its VM to using 4GB memory and 2 CPUs](https://docs.okd.io/l
 minishift start --memory 16GB --cpus 8
 ```
 
-## Changes to calrissian Openshift templates
-
-When running minishift images built by [openshift/BuildConfig.yaml](https://github.com/Duke-GCB/calrissian/blob/master/openshift/BuildConfig.yaml) are not available at `docker-registry.default.svc`.
-Instead once the BuildConfig has been completed go into your minishift web console and look in the `Image Streams` section for the `Docker Repo` for the `carissian` image. For me this value is always `172.30.1.1:5000/calrissian/calrissian`.
-You will need to change the following line in all the Openshift Job templates(StageInputDataJob.yaml, etc):
-```
-    image: docker-registry.default.svc:5000/calrissian/calrissian:latest
-```
-Change it to something like this:
-```
-    image: 172.30.1.1:5000/calrissian/calrissian:latest
-```
-Be sure to maintain the same level of indentation.
-
 ## Persistent volumes
 
 Minishift comes with 100 persistent volumes that do not recycle (at least in my case).
